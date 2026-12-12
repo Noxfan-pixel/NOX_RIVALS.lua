@@ -1,148 +1,152 @@
 
 --[[
-    NØX HUB - RIVALS EDITION
     CYBER SHR 1K
-    Version 1.0.0
-
-    Standalone Roblox Studio LocalScript.
-    Cosmetic preview and local audio player.
-    Does not modify RIVALS or other players.
+    Client-side visual interface
+    Version: 1.0.0
+    No gameplay exploits or combat manipulation.
 ]]
 
 local Players = game:GetService("Players")
-local UserInputService = game:GetService("UserInputService")
+local UIS = game:GetService("UserInputService")
+local HttpService = game:GetService("HttpService")
 
 local Player = Players.LocalPlayer
 local PlayerGui = Player:WaitForChild("PlayerGui")
 
-local Theme = {
-    Background = Color3.fromRGB(8, 15, 11),
-    Panel = Color3.fromRGB(15, 31, 21),
-    Green = Color3.fromRGB(55, 255, 110),
-    Blue = Color3.fromRGB(50, 220, 255),
-    Pink = Color3.fromRGB(255, 65, 200),
-    Crimson = Color3.fromRGB(150, 25, 45),
-    White = Color3.fromRGB(240, 245, 240),
-    Grey = Color3.fromRGB(145, 160, 150)
+local CONFIG_FILE = "CYBERSHR1K_Config.json"
+
+local Config = {
+    CrosshairEnabled = true,
+    CrosshairSize = 12,
+    CrosshairColor = "Green",
+    ShowDot = true,
+    MenuVisible = true
 }
 
-local function create(class, props, parent)
+local COLORS = {
+    Background = Color3.fromRGB(15, 10, 13),
+    Panel = Color3.fromRGB(29, 15, 21),
+    Crimson = Color3.fromRGB(130, 15, 43),
+    Green = Color3.fromRGB(0, 255, 90),
+    White = Color3.fromRGB(240, 240, 240),
+    Gray = Color3.fromRGB(130, 130, 130)
+}
+
+-- Remove previous interface
+local Old = PlayerGui:FindFirstChild("CYBERSHR1K")
+if Old then Old:Destroy() end
+
+-- Main GUI
+local GUI = Instance.new("ScreenGui")
+GUI.Name = "CYBERSHR1K"
+GUI.ResetOnSpawn = false
+GUI.IgnoreGuiInset = true
+GUI.Parent = PlayerGui
+
+local function Create(class, properties, parent)
     local obj = Instance.new(class)
-    for property, value in pairs(props) do
-        obj[property] = value
+    for key, value in pairs(properties) do
+        obj[key] = value
     end
     obj.Parent = parent
     return obj
 end
 
-local function round(obj, radius)
-    create("UICorner", {
+local function Corner(parent, radius)
+    Create("UICorner", {
         CornerRadius = UDim.new(0, radius or 8)
-    }, obj)
+    }, parent)
 end
 
-local function outline(obj, color)
-    create("UIStroke", {
-        Color = color or Theme.Pink,
-        Thickness = 1,
-        Transparency = 0.2
-    }, obj)
+local function Stroke(parent, color)
+    Create("UIStroke", {
+        Color = color or COLORS.Green,
+        Thickness = 1.3,
+        Transparency = 0.15
+    }, parent)
 end
 
-local function label(parent, text, size, position, fontSize)
-    return create("TextLabel", {
-        Size = size,
-        Position = position,
+local function Label(parent, text, size, position)
+    return Create("TextLabel", {
         BackgroundTransparency = 1,
         Text = text,
-        TextColor3 = Theme.White,
-        TextSize = fontSize or 14,
+        TextColor3 = COLORS.White,
         Font = Enum.Font.GothamBold,
-        TextWrapped = true
-    }, parent)
-end
-
-local function button(parent, text, position, size)
-    local b = create("TextButton", {
-        Size = size or UDim2.new(1, -12, 0, 36),
+        TextSize = size or 14,
         Position = position or UDim2.new(),
-        BackgroundColor3 = Color3.fromRGB(25, 48, 33),
-        Text = text,
-        TextColor3 = Theme.White,
-        TextSize = 13,
-        Font = Enum.Font.GothamBold,
-        AutoButtonColor = true
+        Size = UDim2.new(1, 0, 0, 25),
+        TextXAlignment = Enum.TextXAlignment.Left
     }, parent)
-
-    round(b, 7)
-    outline(b, Theme.Pink)
-
-    return b
 end
 
--- GUI ROOT
-
-local Gui = create("ScreenGui", {
-    Name = "NOX_RIVALS",
-    ResetOnSpawn = false,
-    ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-}, PlayerGui)
-
-local Main = create("Frame", {
-    Size = UDim2.fromOffset(650, 430),
-    Position = UDim2.new(0.5, -325, 0.5, -215),
-    BackgroundColor3 = Theme.Background,
+-- Main window
+local Main = Create("Frame", {
+    Name = "Main",
+    Size = UDim2.fromOffset(590, 390),
+    Position = UDim2.new(0.5, -295, 0.5, -195),
+    BackgroundColor3 = COLORS.Background,
     BorderSizePixel = 0
-}, Gui)
+}, GUI)
 
-round(Main, 12)
-outline(Main, Theme.Pink)
+Corner(Main, 12)
+Stroke(Main, COLORS.Crimson)
 
--- DRAGGING
-
-local dragging = false
-local dragStart
-local startPosition
-
-local Header = create("Frame", {
+-- Header
+local Header = Create("Frame", {
     Size = UDim2.new(1, 0, 0, 55),
-    BackgroundColor3 = Theme.Panel,
+    BackgroundColor3 = COLORS.Panel,
     BorderSizePixel = 0
 }, Main)
 
-round(Header, 12)
+Corner(Header, 12)
 
-label(
-    Header,
-    "NØX HUB  |  RIVALS EDITION",
-    UDim2.new(0.8, 0, 1, 0),
-    UDim2.fromOffset(15, 0),
-    19
-)
+Label(Header, "CYBER SHR 1K", 20, UDim2.fromOffset(16, 7))
 
-local Close = button(
-    Header,
-    "X",
-    UDim2.new(1, -45, 0, 10),
-    UDim2.fromOffset(32, 32)
-)
+local Subtitle = Create("TextLabel", {
+    BackgroundTransparency = 1,
+    Text = "HACKED BY THE SILENT HACKER RAJ",
+    TextColor3 = COLORS.Green,
+    Font = Enum.Font.Gotham,
+    TextSize = 9,
+    Position = UDim2.fromOffset(17, 32),
+    Size = UDim2.fromOffset(280, 15),
+    TextXAlignment = Enum.TextXAlignment.Left
+}, Header)
+
+local Close = Create("TextButton", {
+    Text = "X",
+    TextColor3 = COLORS.Green,
+    Font = Enum.Font.GothamBold,
+    TextSize = 17,
+    BackgroundColor3 = COLORS.Crimson,
+    Size = UDim2.fromOffset(35, 30),
+    Position = UDim2.new(1, -45, 0, 12)
+}, Header)
+Corner(Close, 6)
 
 Close.MouseButton1Click:Connect(function()
-    Main.Visible = false
+    GUI:Destroy()
 end)
 
+-- Draggable window
+local dragging = false
+local dragStart, startPosition
+
 Header.InputBegan:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
         dragging = true
         dragStart = input.Position
         startPosition = Main.Position
     end
 end)
 
-UserInputService.InputChanged:Connect(function(input)
-    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+UIS.InputChanged:Connect(function(input)
+    if dragging and (
+        input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch
+    ) then
         local delta = input.Position - dragStart
-
         Main.Position = UDim2.new(
             startPosition.X.Scale,
             startPosition.X.Offset + delta.X,
@@ -152,431 +156,372 @@ UserInputService.InputChanged:Connect(function(input)
     end
 end)
 
-UserInputService.InputEnded:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+UIS.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
         dragging = false
     end
 end)
 
--- NAVIGATION
-
-local Sidebar = create("Frame", {
+-- Navigation
+local Sidebar = Create("Frame", {
     Position = UDim2.fromOffset(10, 65),
-    Size = UDim2.fromOffset(155, 350),
-    BackgroundColor3 = Theme.Panel,
+    Size = UDim2.new(0, 145, 1, -75),
+    BackgroundColor3 = COLORS.Panel,
     BorderSizePixel = 0
 }, Main)
+Corner(Sidebar, 8)
 
-round(Sidebar, 8)
-
-local Content = create("Frame", {
-    Position = UDim2.fromOffset(175, 65),
-    Size = UDim2.fromOffset(465, 350),
-    BackgroundColor3 = Theme.Panel,
-    BorderSizePixel = 0
+local Content = Create("Frame", {
+    Position = UDim2.fromOffset(165, 65),
+    Size = UDim2.new(1, -175, 1, -75),
+    BackgroundColor3 = COLORS.Panel,
+    BorderSizePixel = 0,
+    ClipsDescendants = true
 }, Main)
+Corner(Content, 8)
 
-round(Content, 8)
+local Pages = {}
+local CurrentPage
 
-local pages = {}
-
-local function newPage(name)
-    local page = create("ScrollingFrame", {
+local function NewPage(name)
+    local page = Create("Frame", {
         Name = name,
-        Size = UDim2.new(1, -16, 1, -16),
-        Position = UDim2.fromOffset(8, 8),
+        Size = UDim2.fromScale(1, 1),
         BackgroundTransparency = 1,
-        BorderSizePixel = 0,
-        ScrollBarThickness = 4,
-        CanvasSize = UDim2.new(0, 0, 0, 0),
-        AutomaticCanvasSize = Enum.AutomaticSize.Y,
         Visible = false
     }, Content)
 
-    create("UIListLayout", {
+    local padding = Create("UIPadding", {
+        PaddingTop = UDim.new(0, 12),
+        PaddingLeft = UDim.new(0, 12),
+        PaddingRight = UDim.new(0, 12)
+    }, page)
+
+    local layout = Create("UIListLayout", {
         Padding = UDim.new(0, 8),
         SortOrder = Enum.SortOrder.LayoutOrder
     }, page)
 
-    pages[name] = page
+    Pages[name] = page
     return page
 end
 
-local function heading(parent, text)
-    return label(
-        parent,
-        text,
-        UDim2.new(1, -10, 0, 35),
-        UDim2.new(),
-        17
-    )
-end
-
-local function showPage(name)
-    for pageName, page in pairs(pages) do
+local function OpenPage(name)
+    for pageName, page in pairs(Pages) do
         page.Visible = pageName == name
     end
+    CurrentPage = name
 end
 
-local function nav(name)
-    local b = button(
-        Sidebar,
-        name,
-        UDim2.fromOffset(6, 0),
-        UDim2.new(1, -12, 0, 38)
-    )
+local function NavButton(name)
+    local button = Create("TextButton", {
+        Size = UDim2.new(1, -12, 0, 38),
+        Position = UDim2.fromOffset(6, 0),
+        BackgroundColor3 = COLORS.Background,
+        Text = name,
+        TextColor3 = COLORS.Green,
+        Font = Enum.Font.GothamBold,
+        TextSize = 12,
+        BorderSizePixel = 0
+    }, Sidebar)
 
-    b.MouseButton1Click:Connect(function()
-        showPage(name)
+    Corner(button, 6)
+
+    button.MouseButton1Click:Connect(function()
+        OpenPage(name)
+    end)
+end
+
+local navLayout = Create("UIListLayout", {
+    Padding = UDim.new(0, 7),
+    HorizontalAlignment = Enum.HorizontalAlignment.Center,
+    SortOrder = Enum.SortOrder.LayoutOrder
+}, Sidebar)
+
+-- Crosshair overlay
+local Crosshair = Create("Frame", {
+    Name = "Crosshair",
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    Position = UDim2.fromScale(0.5, 0.5),
+    Size = UDim2.fromOffset(100, 100),
+    BackgroundTransparency = 1,
+    Visible = Config.CrosshairEnabled
+}, GUI)
+
+local function MakeLine(name, size, position)
+    local line = Create("Frame", {
+        Name = name,
+        Size = size,
+        Position = position,
+        BackgroundColor3 = COLORS.Green,
+        BorderSizePixel = 0
+    }, Crosshair)
+    Corner(line, 2)
+    return line
+end
+
+local Top = MakeLine("Top", UDim2.fromOffset(2, 10),
+    UDim2.new(0.5, -1, 0.5, -18))
+
+local Bottom = MakeLine("Bottom", UDim2.fromOffset(2, 10),
+    UDim2.new(0.5, -1, 0.5, 8))
+
+local Left = MakeLine("Left", UDim2.fromOffset(10, 2),
+    UDim2.new(0.5, -18, 0.5, -1))
+
+local Right = MakeLine("Right", UDim2.fromOffset(10, 2),
+    UDim2.new(0.5, 8, 0.5, -1))
+
+local Dot = Create("Frame", {
+    Size = UDim2.fromOffset(4, 4),
+    Position = UDim2.new(0.5, -2, 0.5, -2),
+    BackgroundColor3 = COLORS.Green,
+    BorderSizePixel = 0
+}, Crosshair)
+Corner(Dot, 10)
+
+local function UpdateCrosshair()
+    local s = Config.CrosshairSize
+    local color = Config.CrosshairColor == "Green"
+        and COLORS.Green
+        or COLORS.Crimson
+
+    Top.Size = UDim2.fromOffset(2, s)
+    Top.Position = UDim2.new(0.5, -1, 0.5, -s - 4)
+
+    Bottom.Size = UDim2.fromOffset(2, s)
+    Bottom.Position = UDim2.new(0.5, -1, 0.5, 4)
+
+    Left.Size = UDim2.fromOffset(s, 2)
+    Left.Position = UDim2.new(0.5, -s - 4, 0.5, -1)
+
+    Right.Size = UDim2.fromOffset(s, 2)
+    Right.Position = UDim2.new(0.5, 4, 0.5, -1)
+
+    for _, obj in ipairs(Crosshair:GetChildren()) do
+        if obj:IsA("Frame") then
+            obj.BackgroundColor3 = color
+        end
+    end
+
+    Dot.Visible = Config.ShowDot
+    Crosshair.Visible = Config.CrosshairEnabled
+end
+
+-- UI controls
+local function Toggle(parent, text, default, callback)
+    local state = default
+
+    local button = Create("TextButton", {
+        Size = UDim2.new(1, 0, 0, 35),
+        BackgroundColor3 = COLORS.Background,
+        Text = text .. ": " .. (state and "ON" or "OFF"),
+        TextColor3 = COLORS.Green,
+        Font = Enum.Font.GothamBold,
+        TextSize = 12,
+        BorderSizePixel = 0
+    }, parent)
+
+    Corner(button, 6)
+    Stroke(button, COLORS.Crimson)
+
+    button.MouseButton1Click:Connect(function()
+        state = not state
+        button.Text = text .. ": " .. (state and "ON" or "OFF")
+        callback(state)
     end)
 
-    return b
+    return button
 end
 
--- PAGE 1: COSMETIC PREVIEW
+local function Slider(parent, text, minimum, maximum, default, callback)
+    local holder = Create("Frame", {
+        Size = UDim2.new(1, 0, 0, 55),
+        BackgroundTransparency = 1
+    }, parent)
 
-local Preview = newPage("Cosmetics")
+    local label = Label(holder, text .. ": " .. default, 12)
+    label.Size = UDim2.new(1, 0, 0, 22)
 
-heading(Preview, "ASSAULT RIFLE COSMETIC PREVIEW")
+    local bar = Create("TextButton", {
+        Position = UDim2.fromOffset(0, 30),
+        Size = UDim2.new(1, -5, 0, 12),
+        BackgroundColor3 = COLORS.Background,
+        Text = "",
+        AutoButtonColor = false
+    }, holder)
+    Corner(bar, 6)
 
-local Viewport = create("ViewportFrame", {
-    Size = UDim2.new(1, -10, 0, 180),
-    BackgroundColor3 = Color3.fromRGB(5, 12, 8),
-    BorderSizePixel = 0
-}, Preview)
+    local fill = Create("Frame", {
+        Size = UDim2.new((default - minimum) / (maximum - minimum), 0, 1, 0),
+        BackgroundColor3 = COLORS.Green,
+        BorderSizePixel = 0
+    }, bar)
+    Corner(fill, 6)
 
-round(Viewport, 8)
+    local function SetValue(input)
+        local ratio = math.clamp(
+            (input.Position.X - bar.AbsolutePosition.X)
+                / bar.AbsoluteSize.X, 0, 1)
 
-local World = Instance.new("WorldModel")
-World.Parent = Viewport
-
-local Camera = Instance.new("Camera")
-Camera.Parent = Viewport
-Viewport.CurrentCamera = Camera
-
-Camera.CFrame = CFrame.lookAt(
-    Vector3.new(5, 3, 7),
-    Vector3.new(0, 0, 0)
-)
-
-local function part(parent, name, size, position, color, material)
-    local p = Instance.new("Part")
-    p.Name = name
-    p.Size = size
-    p.Position = position
-    p.Anchored = true
-    p.CanCollide = false
-    p.Color = color
-    p.Material = material or Enum.Material.SmoothPlastic
-    p.Parent = parent
-    return p
-end
-
-local rifle
-
-local function buildRifle(color, material)
-    World:ClearAllChildren()
-
-    rifle = Instance.new("Model")
-    rifle.Name = "AssaultRiflePreview"
-    rifle.Parent = World
-
-    part(
-        rifle, "Receiver",
-        Vector3.new(3, 0.55, 0.65),
-        Vector3.new(0, 0, 0),
-        color, material
-    )
-
-    part(
-        rifle, "Barrel",
-        Vector3.new(2.5, 0.18, 0.18),
-        Vector3.new(2.3, 0.05, 0),
-        Color3.fromRGB(55, 55, 55)
-    )
-
-    part(
-        rifle, "Stock",
-        Vector3.new(1.2, 0.4, 0.4),
-        Vector3.new(-2, 0, 0),
-        color, material
-    )
-
-    part(
-        rifle, "Grip",
-        Vector3.new(0.4, 0.9, 0.4),
-        Vector3.new(-0.3, -0.6, 0),
-        Color3.fromRGB(35, 35, 35)
-    )
-
-    part(
-        rifle, "Magazine",
-        Vector3.new(0.55, 1, 0.45),
-        Vector3.new(0.5, -0.65, 0),
-        color, material
-    )
-
-    part(
-        rifle, "Sight",
-        Vector3.new(0.4, 0.25, 0.35),
-        Vector3.new(0, 0.4, 0),
-        Color3.fromRGB(25, 25, 25)
-    )
-end
-
-local skins = {
-    ["Classic"] = {
-        Color3.fromRGB(80, 85, 75),
-        Enum.Material.SmoothPlastic
-    },
-
-    ["Crimson"] = {
-        Color3.fromRGB(190, 25, 45),
-        Enum.Material.SmoothPlastic
-    },
-
-    ["Neon Blue"] = {
-        Color3.fromRGB(20, 160, 255),
-        Enum.Material.Neon
-    },
-
-    ["Toxic Green"] = {
-        Color3.fromRGB(45, 255, 90),
-        Enum.Material.Neon
-    },
-
-    ["Gold"] = {
-        Color3.fromRGB(230, 180, 45),
-        Enum.Material.Metal
-    },
-
-    ["Shadow"] = {
-        Color3.fromRGB(25, 25, 30),
-        Enum.Material.Metal
-    },
-
-    ["Pink"] = {
-        Color3.fromRGB(255, 65, 190),
-        Enum.Material.Neon
-    }
-}
-
-local selectedSkin = "Classic"
-
-local skinInfo = label(
-    Preview,
-    "Selected: Classic",
-    UDim2.new(1, -10, 0, 28),
-    UDim2.new(),
-    13
-)
-
-for skinName, skinData in pairs(skins) do
-    local b = button(Preview, "Select " .. skinName)
-
-    b.MouseButton1Click:Connect(function()
-        selectedSkin = skinName
-
-        buildRifle(
-            skinData[1],
-            skinData[2]
+        local value = math.floor(
+            minimum + (maximum - minimum) * ratio
         )
 
-        skinInfo.Text = "Selected: " .. skinName
+        fill.Size = UDim2.new(ratio, 0, 1, 0)
+        label.Text = text .. ": " .. value
+        callback(value)
+    end
+
+    bar.MouseButton1Down:Connect(function()
+        SetValue({Position = UIS:GetMouseLocation()})
     end)
+
+    bar.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.Touch then
+            SetValue(input)
+        end
+    end)
+
+    return holder
 end
 
-buildRifle(
-    skins.Classic[1],
-    skins.Classic[2]
-)
+-- HOME PAGE
+local Home = NewPage("Home")
+Label(Home, "WELCOME TO CYBER SHR 1K", 17)
+Label(Home, "Client-side visual interface", 12)
+Label(Home, "Version: 1.0.0", 12)
+Label(Home, "Status: ONLINE", 12)
 
--- PAGE 2: LOCAL SOUND PLAYER
+-- VISUALS PAGE
+local Visuals = NewPage("Visuals")
+Label(Visuals, "VISUAL SETTINGS", 17)
 
-local SoundPage = newPage("Sound Player")
+Toggle(Visuals, "Crosshair", Config.CrosshairEnabled, function(value)
+    Config.CrosshairEnabled = value
+    UpdateCrosshair()
+end)
 
-heading(SoundPage, "LOCAL SOUND PLAYER")
+Toggle(Visuals, "Crosshair Dot", Config.ShowDot, function(value)
+    Config.ShowDot = value
+    UpdateCrosshair()
+end)
 
-label(
-    SoundPage,
-    "Enter an audio asset ID that you own or are authorized to use.",
-    UDim2.new(1, -10, 0, 40),
-    UDim2.new(),
-    12
-)
+-- CROSSHAIR PAGE
+local CrosshairPage = NewPage("Crosshair")
+Label(CrosshairPage, "CROSSHAIR CUSTOMIZATION", 16)
 
-local SoundInput = create("TextBox", {
-    Size = UDim2.new(1, -10, 0, 38),
-    BackgroundColor3 = Color3.fromRGB(25, 40, 30),
-    TextColor3 = Theme.White,
-    PlaceholderText = "Audio asset ID",
-    PlaceholderColor3 = Theme.Grey,
-    Text = "",
-    TextSize = 14,
-    Font = Enum.Font.Gotham,
-    ClearTextOnFocus = false
-}, SoundPage)
+Slider(CrosshairPage, "Crosshair Size", 4, 30,
+    Config.CrosshairSize, function(value)
+        Config.CrosshairSize = value
+        UpdateCrosshair()
+    end)
 
-round(SoundInput, 7)
-outline(SoundInput, Theme.Blue)
+local ColorButton = Create("TextButton", {
+    Size = UDim2.new(1, 0, 0, 35),
+    BackgroundColor3 = COLORS.Background,
+    Text = "Switch Crosshair Color",
+    TextColor3 = COLORS.Green,
+    Font = Enum.Font.GothamBold,
+    TextSize = 12
+}, CrosshairPage)
+Corner(ColorButton, 6)
 
-local sound = Instance.new("Sound")
-sound.Name = "NOXLocalPreview"
-sound.Volume = 0.7
-sound.Parent = PlayerGui
+ColorButton.MouseButton1Click:Connect(function()
+    Config.CrosshairColor =
+        Config.CrosshairColor == "Green" and "Crimson" or "Green"
+    UpdateCrosshair()
+end)
 
-local SoundStatus = label(
-    SoundPage,
-    "Status: Waiting for audio",
-    UDim2.new(1, -10, 0, 28),
-    UDim2.new(),
-    12
-)
+-- SETTINGS PAGE
+local Settings = NewPage("Settings")
+Label(Settings, "GENERAL SETTINGS", 16)
 
-local Play = button(SoundPage, "PLAY SOUND")
-local Stop = button(SoundPage, "STOP SOUND")
+Toggle(Settings, "Menu Visibility", true, function(value)
+    Config.MenuVisible = value
+    Main.Visible = value
+end)
 
-Play.MouseButton1Click:Connect(function()
-    local id = SoundInput.Text:match("%d+")
+local SaveButton = Create("TextButton", {
+    Size = UDim2.new(1, 0, 0, 35),
+    BackgroundColor3 = COLORS.Crimson,
+    Text = "SAVE CONFIGURATION",
+    TextColor3 = COLORS.Green,
+    Font = Enum.Font.GothamBold,
+    TextSize = 12
+}, Settings)
+Corner(SaveButton, 6)
 
-    if not id then
-        SoundStatus.Text = "Status: Enter a valid numeric asset ID"
+local LoadButton = Create("TextButton", {
+    Size = UDim2.new(1, 0, 0, 35),
+    BackgroundColor3 = COLORS.Crimson,
+    Text = "LOAD CONFIGURATION",
+    TextColor3 = COLORS.Green,
+    Font = Enum.Font.GothamBold,
+    TextSize = 12
+}, Settings)
+Corner(LoadButton, 6)
+
+local function SaveConfig()
+    if type(writefile) ~= "function" then
+        warn("Local file saving is unavailable.")
         return
     end
 
-    sound:Stop()
-    sound.SoundId = "rbxassetid://" .. id
-
-    local success = pcall(function()
-        sound:Play()
+    local success, result = pcall(function()
+        writefile(CONFIG_FILE, HttpService:JSONEncode(Config))
     end)
 
-    if success then
-        SoundStatus.Text = "Status: Preview requested"
-    else
-        SoundStatus.Text = "Status: Could not play audio"
-    end
-end)
-
-Stop.MouseButton1Click:Connect(function()
-    sound:Stop()
-    SoundStatus.Text = "Status: Stopped"
-end)
-
--- PAGE 3: COMMAND DIRECTORY
-
-local Commands = newPage("Commands")
-
-heading(Commands, "COMMAND DIRECTORY")
-
-local commandList = {
-    ["/help"] = "Show available commands.",
-    ["/menu"] = "Open the main menu.",
-    ["/code"] = "Start a coding task.",
-    ["/debug"] = "Investigate a code error.",
-    ["/explain"] = "Explain a programming concept.",
-    ["/optimize"] = "Review performance.",
-    ["/review"] = "Review source code.",
-    ["/build"] = "Plan a new project.",
-    ["/status"] = "Show project status.",
-    ["/reset"] = "Reset local GUI settings."
-}
-
-local Search = create("TextBox", {
-    Size = UDim2.new(1, -10, 0, 38),
-    BackgroundColor3 = Color3.fromRGB(25, 40, 30),
-    TextColor3 = Theme.White,
-    PlaceholderText = "Search commands...",
-    Text = "",
-    ClearTextOnFocus = false,
-    Font = Enum.Font.Gotham,
-    TextSize = 13
-}, Commands)
-
-round(Search, 7)
-
-local Description = label(
-    Commands,
-    "Select a command to see its description.",
-    UDim2.new(1, -10, 0, 45),
-    UDim2.new(),
-    12
-)
-
-local commandButtons = {}
-
-local function refreshCommands()
-    for name, b in pairs(commandButtons) do
-        b:Destroy()
-        commandButtons[name] = nil
-    end
-
-    for name, desc in pairs(commandList) do
-        if name:lower():find(Search.Text:lower(), 1, true) then
-            local b = button(Commands, name)
-
-            commandButtons[name] = b
-
-            b.MouseButton1Click:Connect(function()
-                Description.Text = name .. " - " .. desc
-            end)
-        end
+    if not success then
+        warn("Save failed:", result)
     end
 end
 
-Search:GetPropertyChangedSignal("Text"):Connect(refreshCommands)
-refreshCommands()
-
--- PAGE 4: SETTINGS
-
-local Settings = newPage("Settings")
-
-heading(Settings, "SETTINGS")
-
-local visibility = button(Settings, "Hide GUI")
-
-visibility.MouseButton1Click:Connect(function()
-    Main.Visible = false
-end)
-
-local reset = button(Settings, "Reset Preview")
-
-reset.MouseButton1Click:Connect(function()
-    selectedSkin = "Classic"
-
-    buildRifle(
-        skins.Classic[1],
-        skins.Classic[2]
-    )
-
-    skinInfo.Text = "Selected: Classic"
-end)
-
-local info = label(
-    Settings,
-    "NØX HUB v1.0.0\nRight Shift: Toggle GUI\nLocal preview only.",
-    UDim2.new(1, -10, 0, 75),
-    UDim2.new(),
-    13
-)
-
--- NAV BUTTONS
-
-nav("Cosmetics")
-nav("Sound Player")
-nav("Commands")
-nav("Settings")
-
-showPage("Cosmetics")
-
--- RIGHT SHIFT TOGGLE
-
-UserInputService.InputBegan:Connect(function(input, processed)
-    if processed then return end
-
-    if input.KeyCode == Enum.KeyCode.RightShift then
-        Main.Visible = not Main.Visible
+local function LoadConfig()
+    if type(readfile) ~= "function"
+        or type(isfile) ~= "function" then
+        warn("Local file loading is unavailable.")
+        return
     end
-end)
 
-print("[NØX HUB] RIVALS Edition loaded.")
+    local success, result = pcall(function()
+        if not isfile(CONFIG_FILE) then
+            return
+        end
+
+        local data = HttpService:JSONDecode(readfile(CONFIG_FILE))
+
+        for key, value in pairs(data) do
+            if Config[key] ~= nil
+                and typeof(Config[key]) == typeof(value) then
+                Config[key] = value
+            end
+        end
+
+        UpdateCrosshair()
+        Crosshair.Visible = Config.CrosshairEnabled
+    end)
+
+    if not success then
+        warn("Load failed:", result)
+    end
+end
+
+SaveButton.MouseButton1Click:Connect(SaveConfig)
+LoadButton.MouseButton1Click:Connect(LoadConfig)
+
+-- Navigation buttons
+for _, name in ipairs({
+    "Home",
+    "Visuals",
+    "Crosshair",
+    "Settings"
+}) do
+    NavButton(name)
+end
+
+UpdateCrosshair()
+OpenPage("Home")
+
+print("CYBER SHR 1K loaded successfully.")
